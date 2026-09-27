@@ -108,6 +108,15 @@ streamlit run ui/app.py                      # scripted mode needs no LLM key
 # live agent mode: copy .env.example -> .env and set OPENROUTER_API_KEY
 ```
 
+Launching the UI in Docker **keep `runs/` on a container-native volume** —
+a Windows bind mount over 9p/drvfs stalls the CHT mesh pipeline's
+small-file I/O and freezes the run thread (verified root cause; the mesh
+pipeline now also carries a hard 600 s timeout as belt-and-braces):
+
+```bash
+docker run -d --name pyspice-ui -p 8502:8501   -v "<repo>:/workspace" -v pyspice_runs:/workspace/runs -w /workspace   --entrypoint /bin/bash docker-agent:latest   -c "source /usr/lib/openfoam/openfoam2406/etc/bashrc &&       streamlit run ui/app.py --server.address 0.0.0.0 --server.headless true"
+```
+
 Current verification baseline: **210 passed / 6 env-gated skips** on the
 Windows host; all three topologies pass the smoke end to end. For design-space
 coverage there is a full matrix runner — every topology x ripple ratio x

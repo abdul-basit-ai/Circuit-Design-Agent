@@ -358,20 +358,34 @@ def _write_allrun_pre(case: Path) -> None:
     p.chmod(0o755)
 
 
-def run_mesh_pipeline(case_root, v_in_m_s: float = 1.0, ambient_k: float | None = None) -> None:
+def run_mesh_pipeline(case_root, v_in_m_s: float = 1.0, ambient_k: float | None = None,
+                      timeout_s: int = 600) -> None:
     """Run blockMesh + splitMeshRegions on an assembled case, then rewrite the
     per-region field boundary conditions from the now-existing patch lists
     (polyMesh/boundary only exists after the split). Requires OpenFOAM in
-    the container (executes the shipped Allrun.pre)."""
+    the container (executes the shipped Allrun.pre).
+
+    timeout_s: hard wall-clock cap on the mesh pipeline. A normal mesh takes
+    well under a minute; a hang (e.g. a stalled filesystem) must surface as
+    a tool error, not freeze the calling thread forever."""
     import subprocess
 
     from pyspice_openfoam_agent.thermal.board import AMBIENT_TEMP_C
 
     ambient = ambient_k or (AMBIENT_TEMP_C + 273.15)
     cp = Path(case_root)
-    proc = subprocess.run(
-        ["bash", "Allrun.pre"], cwd=cp, capture_output=True, text=True
-    )
+    try:
+        proc = subprocess.run(
+            ["bash", "Allrun.pre"], cwd=cp, capture_output=True, text=True,
+            timeout=timeout_s,
+        )
+    except subprocess.TimeoutExpired as e:
+        raise CaseBuildError(
+            f"mesh pipeline timed out after {timeout_s} s — the case directory "
+            f"({cp}) is left in place for inspection; if this recurs on a "
+            f"bind-mounted workspace, move runs/ to a container-native volume "
+            f"(stall-prone 9p/drvfs path)"
+        ) from e
     if proc.returncode != 0:
         raise CaseBuildError(
             f"mesh pipeline failed (rc={proc.returncode}):\n{proc.stderr[-2000:]}"
