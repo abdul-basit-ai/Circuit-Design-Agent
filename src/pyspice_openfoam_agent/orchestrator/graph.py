@@ -153,6 +153,47 @@ def make_graph(config: AgentConfig, ctx: ToolContext, client=None, mock_response
                 caveats.append(f"{entry.get('tool')}: {payload.get('caveat', '')}"[:250])
         if caveats:
             final.setdefault("caveats", caveats)
+        # Product-level acceptance verdict.  Tool completion is not the same
+        # as design validation: compare every configured requirement against
+        # explicit evidence and make missing range/solver coverage visible.
+        validation_verdict = "incomplete"
+        if ctx is not None and ctx.spec is not None:
+            try:
+                from pyspice_openfoam_agent.workflow.config import DesignRequest
+                from pyspice_openfoam_agent.workflow.validation import (
+                    build_validation_report,
+                    write_validation_report,
+                )
+
+                validation_task = dict(state.get("task") or {})
+                # Recorded/mock graph tests sometimes provide only framing in
+                # state.task.  The tool context is authoritative for values
+                # actually used by the engineering pipeline.
+                validation_task.setdefault("Vin", ctx.spec.Vin)
+                validation_task.setdefault("Vout", ctx.spec.Vout)
+                validation_task.setdefault("Iout", ctx.spec.Iout)
+                validation_task.setdefault("fsw_khz", ctx.spec.fsw / 1e3)
+                validation_task.setdefault("Vripple", ctx.spec.Vripple)
+                validation_task.setdefault("ripple_ratio", ctx.spec.ripple_ratio)
+                request = DesignRequest.from_task_spec(validation_task)
+                request_path = Path(ctx.run_dir) / "design_request.json"
+                request_path.write_text(
+                    request.model_dump_json(indent=2), encoding="utf-8")
+                report = build_validation_report(
+                    request, ctx.artifacts,
+                    tool_failures=list(final.get("caveats", [])),
+                )
+                report_path = write_validation_report(report, ctx.run_dir)
+                validation_verdict = report.verdict
+                ctx.artifacts["validation"] = report.to_dict()
+                final["validation_verdict"] = report.verdict
+                final["validation_report"] = str(report_path)
+                final["design_request"] = str(request_path)
+                if report.verdict != "passed":
+                    final.setdefault("caveats", []).append(
+                        f"validation: {report.verdict}; inspect {report_path.name}")
+            except Exception as e:
+                final.setdefault("caveats", []).append(f"validation report: {e}")
         # Phase 4 (B5): persist the unified Design object — the single anchor
         # for requirements/topology/parts the manifest is checked against.
         if ctx is not None and ctx.design is not None:
@@ -171,9 +212,15 @@ def make_graph(config: AgentConfig, ctx: ToolContext, client=None, mock_response
                     write_bundle,
                 )
 
-                th = ctx.artifacts.get("thermal") or {}
-                status = "feasible" if th.get("converged") else (
-                    "infeasible" if ctx.artifacts.get("components") else "error")
+                status = {
+                    "passed": "feasible",
+                    "failed": "infeasible",
+                    # Keep the v1 manifest's coarse status vocabulary for
+                    # compatibility.  The embedded validation.verdict carries
+                    # the important failed-vs-incomplete distinction.
+                    "incomplete": ("infeasible" if ctx.artifacts.get("components")
+                                   else "error"),
+                }.get(validation_verdict, "error")
                 spec_dict = {
                     "Vin": ctx.spec.Vin if ctx.spec else None,
                     "Vout": ctx.spec.Vout if ctx.spec else None,
@@ -364,7 +411,12 @@ def run_agent(
     config = AgentConfig(run_dir=Path(run_dir), model=model, provider=provider,
                          max_steps=max_steps)
     Path(run_dir).mkdir(parents=True, exist_ok=True)
-    ctx = ToolContext(run_dir=Path(run_dir), library=load_library_or_raise())
+    ctx = ToolContext(
+        run_dir=Path(run_dir),
+        library=load_library_or_raise(),
+        v_in_default=float(task_spec.get("airflow_m_s", 1.0)),
+        tj_limit_k=float(task_spec.get("tj_max_c", 150.0)) + 273.15,
+    )
     from pyspice_openfoam_agent.ui.run_state import RunState
 
     rs = RunState(run_dir)

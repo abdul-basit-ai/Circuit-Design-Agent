@@ -58,3 +58,32 @@ def test_unknown_tool(ctx):
     r = dispatch(ctx, "no_such_tool", {})
     assert not r.ok
     assert "unknown tool" in r.payload["error"]
+
+
+def test_vin_sweep_keeps_exact_selected_bom(ctx, tmp_path, monkeypatch):
+    """A range sweep validates one circuit; it must never reselect per point."""
+    _sized_selected(ctx)
+    original = ctx.selected
+    ctx.netlist_path = tmp_path / "design.cir"
+    ctx.netlist_path.write_text("* placeholder", encoding="utf-8")
+    seen = []
+
+    def fake_build(child):
+        child.netlist_path = child.run_dir / "design.cir"
+        return {"netlist": str(child.netlist_path)}
+
+    def fake_spice(child):
+        seen.append((child.selected.mosfet, child.selected.inductor,
+                     child.selected.capacitor))
+        return {"servo_vout_V": 5.0, "ripple_mV": 10.0,
+                "efficiency": 0.9}
+
+    import pyspice_openfoam_agent.orchestrator.tools as tool_module
+    monkeypatch.setattr(tool_module, "tool_build_netlist", fake_build)
+    monkeypatch.setattr(tool_module, "tool_run_spice", fake_spice)
+    result = dispatch(ctx, "run_sweeps", {"mode": "vin", "points": [11, 12, 13]})
+    assert result.ok, result.payload
+    assert result.payload["note"].startswith("same fixed BOM")
+    assert len(seen) == 3
+    assert all(m is original.mosfet and l is original.inductor and c is original.capacitor
+               for m, l, c in seen)

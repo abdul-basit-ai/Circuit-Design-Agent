@@ -33,6 +33,7 @@ class Manifest:
     thermal: dict  # tj_per_device_C, tj_max_C, v_in_m_s, converged
     artifacts: dict  # paths: netlist, case_dir, log
     notes: list[str] = field(default_factory=list)
+    validation: dict = field(default_factory=dict)
 
     def to_dict(self) -> dict:
         return {
@@ -45,6 +46,7 @@ class Manifest:
             "thermal": self.thermal,
             "artifacts": self.artifacts,
             "notes": self.notes,
+            "validation": self.validation,
         }
 
 
@@ -103,6 +105,7 @@ def build_manifest_from_artifacts(artifacts: dict, spec: dict, status: str,
         artifacts={"netlist": artifacts.get("netlist"),
                    "case_dir": thermal.get("case_dir")},
         notes=notes or [],
+        validation=dict(artifacts.get("validation", {})),
     )
 
 

@@ -1,0 +1,39 @@
+schema_version: 1
+name: 12v-to-5v-5a
+
+electrical:
+  input_voltage_v:
+    minimum: 10.8
+    nominal: 12.0
+    maximum: 13.2
+  output_voltage_v: 5.0
+  output_current_a:
+    minimum: 1.0
+    nominal: 3.0
+    maximum: 5.0
+  switching_frequency_hz: 500000
+  max_output_ripple_v: 0.05
+  inductor_ripple_ratio: 0.30
+  min_efficiency: 0.90
+  min_phase_margin_deg: 45
+  min_gain_margin_db: 6
+  topology: buck
+
+thermal:
+  max_junction_temperature_c: 125
+  ambient_temperature_c: 25
+  airflow_m_s: 1.0
+
+verification:
+  run_control_loop: true
+  run_spice: true
+  verify_input_range: true
+  verify_load_range: true
+  # reduced works on a developer host; full requires the OpenFOAM container
+  thermal_model: reduced
+  full_thermal_fidelity: balanced
+
+components:
+  mosfet: null
+  inductor: null
+  capacitor: null

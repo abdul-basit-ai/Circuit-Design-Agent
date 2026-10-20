@@ -1159,7 +1159,10 @@ def tool_run_sweeps(ctx: ToolContext, mode: str = "load",
              "converged": p.converged, **({"note": p.note} if p.note else {})}
             for p in pts
         ]
-        ctx.artifacts["sweep"] = {"mode": "load", "points": payload_points}
+        sweep_artifact = {"mode": "load", "points": payload_points,
+                          "fixed_bom": True}
+        ctx.artifacts["sweep"] = sweep_artifact  # backward-compatible last sweep
+        ctx.artifacts.setdefault("sweeps", {})["load"] = sweep_artifact
         return {"mode": "load", "points": payload_points,
                 "note": "fixed design; Vout shift across loads is the open-loop "
                         "load regulation measurement. efficiency_waveform is the "
@@ -1171,11 +1174,7 @@ def tool_run_sweeps(ctx: ToolContext, mode: str = "load",
             0.9 * ctx.spec.Vin, ctx.spec.Vin, 1.1 * ctx.spec.Vin]
         if not (0 < len(vins) <= 6):
             return {"error": f"vin sweep supports 1..6 points, got {len(vins)}"}
-        from pyspice_openfoam_agent.netlist.selector import (
-            SelectedComponents,
-            select_capacitor,
-            select_inductor,
-        )
+        from pyspice_openfoam_agent.netlist.selector import SelectedComponents
 
         rows: list[dict] = []
         for n, vin_pt in enumerate(vins, 1):
@@ -1187,10 +1186,17 @@ def tool_run_sweeps(ctx: ToolContext, mode: str = "load",
                              ripple_ratio=ctx.spec.ripple_ratio,
                              topology_constraint=ctx.sizing.topology)
                 sizing2 = size(spec2)
+                # Validate the RETURNED circuit, not a newly optimized circuit
+                # per corner.  Range sizing already selected parts against the
+                # worst derived stresses; only the duty command is re-servoed.
                 sel2 = SelectedComponents(
                     mosfet=ctx.selected.mosfet,
-                    inductor=select_inductor(ctx.library, sizing2),
-                    capacitor=select_capacitor(ctx.library, spec2, sizing2)[0],
+                    inductor=ctx.selected.inductor,
+                    capacitor=ctx.selected.capacitor,
+                    mosfet_second=ctx.selected.mosfet_second,
+                    gate_driver=ctx.selected.gate_driver,
+                    controller=ctx.selected.controller,
+                    notes=list(ctx.selected.notes),
                 )
                 child.spec, child.sizing, child.selected = spec2, sizing2, sel2
                 nb = tool_build_netlist(child)
@@ -1209,9 +1215,13 @@ def tool_run_sweeps(ctx: ToolContext, mode: str = "load",
             except Exception as e:  # noqa: BLE001 — record the point, keep sweeping
                 rows.append({"setpoint": f"Vin={vin_pt:.2f} V", "converged": False,
                              "note": f"corner failed: {e}"})
-        ctx.artifacts["sweep"] = {"mode": "vin", "points": rows}
+        sweep_artifact = {"mode": "vin", "points": rows,
+                          "fixed_bom": True}
+        ctx.artifacts["sweep"] = sweep_artifact  # backward-compatible last sweep
+        ctx.artifacts.setdefault("sweeps", {})["vin"] = sweep_artifact
         return {"mode": "vin", "points": rows,
-                "note": "duty re-servoed per corner (child pipeline runs)"}
+                "note": "same fixed BOM at every corner; duty re-servoed per "
+                        "corner (child simulation runs)"}
     return {"error": f"unknown sweep mode {mode!r} — use 'load' or 'vin'"}
 
 
@@ -1589,6 +1599,7 @@ def tool_electro_thermal_converge(ctx: ToolContext, v_in_m_s: float | None = Non
     ctx.artifacts["electro_thermal"] = {
         "converged": r.converged, "final_tj_C": r.final_tj_c,
         "iterations": r.iterations, "reason": r.reason,
+        "iout_A": ctx.spec.Iout, "airflow_m_s": v_in,
     }
     payload = {
         "converged": r.converged,

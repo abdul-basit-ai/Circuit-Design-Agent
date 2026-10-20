@@ -65,6 +65,10 @@ class RunState:
         state = self.read() or {}
         state["status"] = "error" if error else "done"
         state["final"] = final
+        # Finalization creates acceptance artifacts after the last tool log.
+        # Refresh the mirror so the UI sees the verdict immediately.
+        if final and isinstance(final.get("artifacts"), dict):
+            state["artifacts"] = final["artifacts"]
         state["error"] = error
         state["updated"] = time.time()
         self._write(state)

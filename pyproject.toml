@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pyspice-openfoam-agent"
-version = "0.1.0"
+version = "0.2.0"
 description = "Autonomous DC-DC power converter synthesizer coupled with OpenFOAM conjugate heat transfer."
 authors = [{ name = "Developer" }]
 requires-python = ">=3.10"
@@ -31,6 +31,9 @@ dev = [
     "black>=24.0.0",
     "ruff>=0.3.0",
 ]
+
+[project.scripts]
+converter-agent = "pyspice_openfoam_agent.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

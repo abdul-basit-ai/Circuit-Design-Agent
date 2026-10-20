@@ -85,6 +85,35 @@ python -m venv .venv
 .venv/Scripts/pip install -e ".[dev]"     # Windows; use .venv/bin on Linux
 ```
 
+### Configuration-first workflow
+
+The stable product input is a strict, versioned YAML/JSON request—not a chat
+prompt or a collection of UI defaults. Start from [`configs/example.yaml`](configs/example.yaml),
+which defines input/load ranges, electrical acceptance limits, the junction
+temperature limit, airflow, solver fidelity, and optional part constraints.
+
+```bash
+converter-agent validate-config configs/example.yaml
+converter-agent schema > design-request.schema.json
+converter-agent run configs/example.yaml --run-dir runs/my_design
+```
+
+Each run writes a normalized `design_request.json`, `design.json`,
+`manifest.json`, the circuit/netlist artifacts, and `validation_report.json`.
+The validation report is the authoritative
+acceptance result: `passed`, `failed`, or `incomplete`. Every check includes
+the requirement, observed value, margin, units, and evidence source. A nominal
+simulation cannot pass a ranged request unless every requested input-voltage
+and load-current corner was actually run and met the ripple/convergence gates.
+Sizing, the primary SPICE point, and thermal validation use the maximum rated
+load; minimum and typical loads remain explicit sweep points. Voltage and load
+are currently swept as orthogonal axes rather than a full Cartesian matrix,
+and that limitation is recorded in the report.
+
+`thermal_model: reduced` is portable and intended for screening. Set it to
+`full` in the OpenFOAM container for CHT-backed thermal sign-off; reports from
+the reduced model carry that fidelity limitation explicitly.
+
 Run the end-to-end acceptance smoke (one representative spec per topology,
 driven through the real orchestrator tool layer — requires `ngspice` on
 PATH for the netlist lint and the ngspice shared library for the transient):
@@ -104,9 +133,15 @@ Tests (CHT tests skip automatically off-container):
 Agent + UI:
 
 ```bash
-streamlit run ui/app.py                      # scripted mode needs no LLM key
+streamlit run ui/app.py
 # live agent mode: copy .env.example -> .env and set OPENROUTER_API_KEY
 ```
+
+The **VoltForge** workspace uses the same versioned `DesignRequest` as the
+CLI. It supports YAML/JSON upload or guided range entry, deterministic or
+OpenRouter coordination, live pipeline status, an authoritative requirements
+verdict, fixed-BOM envelope evidence, circuit/BOM inspection, thermal results,
+run comparison, and downloadable engineering artifacts on one page.
 
 Launching the UI in Docker **keep `runs/` on a container-native volume** —
 a Windows bind mount over 9p/drvfs stalls the CHT mesh pipeline's
@@ -117,7 +152,7 @@ pipeline now also carries a hard 600 s timeout as belt-and-braces):
 docker run -d --name pyspice-ui -p 8502:8501   -v "<repo>:/workspace" -v pyspice_runs:/workspace/runs -w /workspace   --entrypoint /bin/bash docker-agent:latest   -c "source /usr/lib/openfoam/openfoam2406/etc/bashrc &&       streamlit run ui/app.py --server.address 0.0.0.0 --server.headless true"
 ```
 
-Current verification baseline: **210 passed / 6 env-gated skips** on the
+Current verification baseline: **220 passed / 6 env-gated skips** on the
 Windows host; all three topologies pass the smoke end to end. For design-space
 coverage there is a full matrix runner — every topology x ripple ratio x
 switching frequency through the real tool chain:

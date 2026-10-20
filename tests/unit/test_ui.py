@@ -37,6 +37,18 @@ def test_run_state_error_finish(tmp_path) -> None:
     assert s["error"] == "boom"
 
 
+def test_run_state_finish_refreshes_finalized_artifacts(tmp_path) -> None:
+    rs = RunState(tmp_path / "run_final")
+    rs.init({"Vin": 12}, 2)
+    rs.log_tool("run_spice", True, {}, {"spice": {"converged": True}}, 1)
+    rs.finish({"summary": "done", "artifacts": {
+        "spice": {"converged": True},
+        "validation": {"verdict": "passed"},
+    }})
+    state = rs.read()
+    assert state["artifacts"]["validation"]["verdict"] == "passed"
+
+
 def test_run_state_read_missing(tmp_path) -> None:
     rs = RunState(tmp_path / "run_missing")
     assert rs.read() is None

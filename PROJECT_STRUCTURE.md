@@ -11,6 +11,7 @@ Pyspice-Openfoam-agent/
 ├── CLAUDE.md                         # agent-facing guide
 ├── .gitignore
 ├── .env.example                      # LLM API keys (copy to .env, never commit .env)
+├── configs/example.yaml              # strict v1 configuration example
 │
 ├── docker/
 │   ├── Dockerfile                    # Phase 0: pinned OpenFOAM v2406 + ngspice + Python
@@ -19,6 +20,11 @@ Pyspice-Openfoam-agent/
 ├── src/pyspice_openfoam_agent/
 │   ├── __init__.py
 │   ├── config.py                     # shared settings (paths, solver binaries)
+│   ├── cli.py                        # config validation, schema export, deterministic run CLI
+│   ├── workflow/                     # stable product boundary
+│   │   ├── config.py                 # versioned YAML/JSON request schema
+│   │   ├── runner.py                 # non-LLM orchestration over the real tools
+│   │   └── validation.py             # requirement/evidence/margin acceptance report
 │   ├── library/                      # Phase 1: component library + schema
 │   │   ├── schema.py                 #   Pydantic models (sanity ranges on datasheet fields)
 │   │   ├── loader.py                 #   load + query (filter by rating)
@@ -84,7 +90,7 @@ Pyspice-Openfoam-agent/
 ├── report/
 │   └── dc_dc_agent_report.tex        # IEEE-format project report (architecture, audit, EVM validation)
 │
-└── ui/app.py                         # Streamlit front end (scripted + OpenRouter modes)
+└── ui/app.py                         # VoltForge config-first engineering workspace
 ```
 
 Conventions:
