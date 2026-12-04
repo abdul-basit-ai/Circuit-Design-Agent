@@ -1,220 +1,111 @@
-# PySpice–OpenFOAM Agent ⚡
+# VoltForge · PySpice–OpenFOAM Agent
 
-**An AI-assisted electronic engineering environment for DC-DC converter design.**
-Give it a plain-English spec — *"12 V to 5 V at 3 A, 500 kHz, ripple under 50 mV"* —
-and it synthesizes the converter, selects real components, simulates the power
-stage in SPICE, designs the feedback compensator, solves the 3D heat flow in
-OpenFOAM, and hands you a verified design with an explainable audit trail.
+**Design and simulate a DC–DC converter from a versioned electrical and thermal spec.**
 
-The core principle: **every physics number comes from deterministic,
-unit-tested engineering code** (analytical sizing, ngspice, python-control,
-OpenFOAM, NSGA-II). The LLM (DeepSeek via OpenRouter, in a LangGraph ReAct
-loop) only ever *orchestrates and interprets* — it picks the next tool,
-reads the structured result, and explains the trade-offs. It cannot compute
-a margin, and it cannot invent a part number: component selection is a
-database query, and the schema rejects anything not in the catalog.
+> **Problem.** A converter sized for its nominal operating point can miss its ripple, stability, or thermal limits as input voltage and load change. Can one workflow connect those requirements to the evidence used to check them?
+>
+> **Answer.** VoltForge converts a YAML or JSON request into a candidate circuit, runs electrical and thermal checks, and exports a report with the result, margin, and evidence for each requested check. A deterministic CLI and an optional LangGraph/OpenRouter coordinator drive the same engineering tools.
+>
+> **Evidence.** Against published TI evaluation-board efficiency curves, the electrical model recorded **0.22 percentage points mean absolute error across 17 buck load points** and **2.47 percentage points across 10 buck–boost load points**. Both comparisons use fixed reference parts and a single input voltage. [Read the error report](validation/error_report.md)
 
-![Architecture](diagram.png)
+[Evidence](#how-the-model-compares-with-hardware) · [Pipeline](#what-a-run-does) · [Run locally](#run-locally) · [Outputs](#read-the-run) · [Developer guide](#developer-guide)
 
-*(The diagram above is rendered from [`docs/architecture.mmd`](docs/architecture.mmd) —
-edit that file and re-export to update it.)*
+## How the model compares with hardware
 
----
+<p align="center">
+  <img src="validation/evms/lm27402_evm/overlay_lm27402_evm.png" width="640" alt="Measured and simulated efficiency against output current for the LM27402 buck evaluation board">
+</p>
 
-## What it does, end to end
+The chart pairs simulated efficiency with a digitized curve from TI's LM27402 evaluation-board guide. Its worst mismatch is at 3 A, where the model is **0.81 percentage points optimistic**. [Buck measurement source](validation/evms/lm27402_evm/source_pdf/snva406.pdf)
 
-| Stage | What happens | Tool |
-|---|---|---|
-| **Understand** | Parses the NL spec (incl. input ranges like "36–60 V", MHz/Hz units), flags missing safety settings (OCP/OTP/UVLO) as questions, rejects contradictory specs | `size_converter` |
-| **Remember** | Looks up past designs with the same signature; the best-known config seeds the new run | `read_design_memory` |
-| **Size** | Analytical duty cycle + minimum L/C, two-corner sizing for input ranges (worst of each stress) | `size_converter` |
-| **Select** | Real MOSFET / inductor / capacitor (+ gate-driver & controller ICs) from the curated YAML library, with voltage/current/thermal margins; MLCC banking when no single cap meets a tight ripple budget | `select_components` |
-| **Screen** | Closed-form feasibility gate — doomed designs are rejected *before* expensive simulation | *inside selection* |
-| **Synthesize** | Emits the SPICE netlist (buck / boost / 4-switch non-inverting buck-boost), lints it with ngspice, validates connectivity | `build_netlist` |
-| **Verify electrically** | Transient simulation with the duty servo-tracked to the design operating point; measures ripple, efficiency, transient health; extracts per-device losses (conduction, switching, gate, DCR, cap-ESR) | `run_spice` |
-| **Verify control** | Type III compensator designed phase-targeted with PWM-delay-aware margins (PM ≥ 45°, GM ≥ 6 dB) computed by python-control — never LLM-judged; load/input step tests measure the plant response | `analyze_control_loop`, `run_step_tests` |
-| **Verify thermally** | Reduced-order electro-thermal fixed point (Rds_on tempco) for every design; full 3D conjugate-heat-transfer solve in OpenFOAM v2406 on a JEDEC JESD51-3 board for the operating point, with log-based result validation | `electro_thermal_converge`, `run_thermal` |
-| **Recover** | If Tj violates the limit: cost-ordered mitigation (airflow → component reselection → fsw) re-entering the real pipeline, best-effort verdict with honest caveats | `mitigate_thermal` |
-| **Explore** | NSGA-II Pareto over (MOSFET, fsw, L, airflow) — reduced-order tier for the search, full CHT verification of the finalists in parallel worker processes | `optimize_pareto` |
-| **Deliver** | Every run leaves `manifest.json` (schema-checked bundle), `design.json` (canonical design object) and `llm_provenance.jsonl` (model + temperature + prompt + response of every LLM call) | *finalize* |
+| Topology | Reference operating point | Matched loads | Mean absolute error | Worst signed error |
+| --- | --- | ---: | ---: | ---: |
+| Synchronous buck | LM27402 EVM, 12 V → 1.5 V at 300 kHz | 17 | **0.22 pp** | **+0.81 pp** at 3 A |
+| Four-switch non-inverting buck–boost | LM5175EVM-HD, 12 V → 12 V at 400 kHz | 10 | **2.47 pp** | **−2.97 pp** at 5.5 A |
+| Synchronous boost | No qualifying reference selected in the documented search | — | — | — |
 
-Every tool failure or best-effort miss surfaces as a **red caveat banner** in
-the UI and a note in the manifest — a summary can never silently bury a
-failed check.
+Signed error is simulated minus digitized measured efficiency. The digitization uncertainty is **±0.3 pp**. The buck–boost model underpredicted all ten points, and the residual at this transition condition remains unexplained. The evaluation-board comparisons cover electrical efficiency. They use injected BOMs, so automatic part selection, temperature accuracy, and generalization across the full operating envelope still need separate evidence. [Buck–boost overlay](validation/evms/lm5175evm_hd/overlay_lm5175evm_hd.png) · [Methods and limitations](validation/error_report.md) · [Reproduction guide](validation/README.md)
 
-## Supported topologies
+## What a run does
 
-| key          | topology                                   |
-|--------------|--------------------------------------------|
-| `buck`       | synchronous buck (2 switches)              |
-| `boost`      | synchronous boost (2 switches)             |
-| `buck_boost` | 4-switch non-inverting buck-boost, +\|Vout\| |
-
-## Validation status (physics engine vs TI EVM measurements)
-
-The physics engine is validated against real published EVM measurements
-(`validation/error_report.md` — full tables, per-field data sourcing, and
-reproduction steps):
-
-- **buck — validated**: LM27402 EVM, MAE **0.22 pp** over 17 matched loads
-  (worst +0.81 pp; bias slightly optimistic, the dangerous direction).
-- **buck-boost — validated with a documented limitation**: LM5175EVM-HD,
-  MAE **2.47 pp** over 10 matched loads, uniformly conservative. The
-  residual is **not explained** (the real board's 12 V transition point is
-  ~98.3% efficient and the modeled gate/crossover terms overshoot loss
-  there); it is recorded as an open question with unconfirmed candidate
-  causes, not a bounded caveat.
-- **boost — NOT validated**: after a genuine TI/ADI/onsemi search, no
-  qualifying single-phase discrete-FET synchronous-boost EVM exists with
-  schematic + BOM + a digitizable efficiency curve + stated conditions.
-  This is an explicit negative result, not a silently-open gap.
-
-Scope: component selection is out of scope (parts injected, not chosen);
-one EVM per topology; one operating point / sweep per EVM; **no thermal
-validation** on any EVM (ambient/airflow are not stated in the source
-docs, so no temperature comparison is claimed).
-
-Future work: a boost EVM if a qualifying one becomes available; closed-loop
-SPICE validation (tracked separately in the phase plan); the buck-boost
-residual investigation, if picked up later.
-
-## Quickstart
-
-```bash
-python -m venv .venv
-.venv/Scripts/pip install -e ".[dev]"     # Windows; use .venv/bin on Linux
+```mermaid
+flowchart LR
+    req["YAML or JSON request"] --> exec["Deterministic CLI or Streamlit"]
+    exec --> size["Size the circuit<br/>and select catalog parts"]
+    size --> net["Build and lint<br/>the SPICE netlist"]
+    net --> elec["Simulate waveforms,<br/>losses and input/load sweeps"]
+    elec --> ctrl["Check feedback-loop<br/>stability margins"]
+    elec --> therm["Estimate device temperatures<br/>with reduced or full CHT"]
+    ctrl --> report["Requirement report<br/>and design artifacts"]
+    therm --> report
+    classDef input fill:#e8f4ff,stroke:#24649c,color:#143957
+    classDef electric fill:#eaf7ed,stroke:#2b7c51,color:#153c2c
+    classDef thermal fill:#fff0df,stroke:#aa5d2a,color:#583016
+    classDef output fill:#eee9ff,stroke:#634da0,color:#322558
+    class req,exec input
+    class size,net,elec,ctrl electric
+    class therm thermal
+    class report output
 ```
 
-### Configuration-first workflow
+- **Electrical.** Analytical sizing and feasibility screening feed a curated component library and netlist builder. PySpice/ngspice supplies transient waveforms, ripple, efficiency, and device losses. A Type III compensator stage checks phase and gain margins.
+- **Thermal.** The reduced-order model estimates junction temperatures for screening. The full tier builds an OpenFOAM v2406 conjugate heat-transfer (CHT) case. The tool layer also supports thermal mitigation and NSGA-II candidate exploration.
+- **Coordination.** The CLI follows a scripted plan. The optional OpenRouter mode in Streamlit coordinates through LangGraph. The simulator and engineering tools supply the values used in the validation report. [Detailed architecture](diagram.png) · [Diagram source](docs/architecture.mmd)
 
-The stable product input is a strict, versioned YAML/JSON request—not a chat
-prompt or a collection of UI defaults. Start from [`configs/example.yaml`](configs/example.yaml),
-which defines input/load ranges, electrical acceptance limits, the junction
-temperature limit, airflow, solver fidelity, and optional part constraints.
+## Run locally
+
+Use Python 3.10+ and an activated virtual environment. The first command checks the request schema without running a simulation.
 
 ```bash
+python -m pip install -e ".[dev]"
 converter-agent validate-config configs/example.yaml
-converter-agent schema > design-request.schema.json
+```
+
+The example targets **5 V output from 10.8–13.2 V input** at **1–5 A load** and **500 kHz**, with a **50 mV** ripple limit. Once the ngspice command and shared library are available, run the deterministic workflow or launch the VoltForge workspace. The configured reduced thermal tier runs without OpenFOAM.
+
+```bash
 converter-agent run configs/example.yaml --run-dir runs/my_design
-```
-
-Each run writes a normalized `design_request.json`, `design.json`,
-`manifest.json`, the circuit/netlist artifacts, and `validation_report.json`.
-The validation report is the authoritative
-acceptance result: `passed`, `failed`, or `incomplete`. Every check includes
-the requirement, observed value, margin, units, and evidence source. A nominal
-simulation cannot pass a ranged request unless every requested input-voltage
-and load-current corner was actually run and met the ripple/convergence gates.
-Sizing, the primary SPICE point, and thermal validation use the maximum rated
-load; minimum and typical loads remain explicit sweep points. Voltage and load
-are currently swept as orthogonal axes rather than a full Cartesian matrix,
-and that limitation is recorded in the report.
-
-`thermal_model: reduced` is portable and intended for screening. Set it to
-`full` in the OpenFOAM container for CHT-backed thermal sign-off; reports from
-the reduced model carry that fidelity limitation explicitly.
-
-Run the end-to-end acceptance smoke (one representative spec per topology,
-driven through the real orchestrator tool layer — requires `ngspice` on
-PATH for the netlist lint and the ngspice shared library for the transient):
-
-```bash
-python scripts/topology_smoke.py             # all topologies, no CHT
-python scripts/topology_smoke.py --only buck # single topology
-python scripts/topology_smoke.py --thermal   # + full CHT (container only)
-```
-
-Tests (CHT tests skip automatically off-container):
-
-```bash
-.venv/Scripts/python -m pytest tests/
-```
-
-Agent + UI:
-
-```bash
 streamlit run ui/app.py
-# live agent mode: copy .env.example -> .env and set OPENROUTER_API_KEY
 ```
 
-The **VoltForge** workspace uses the same versioned `DesignRequest` as the
-CLI. It supports YAML/JSON upload or guided range entry, deterministic or
-OpenRouter coordination, live pipeline status, an authoritative requirements
-verdict, fixed-BOM envelope evidence, circuit/BOM inspection, thermal results,
-run comparison, and downloadable engineering artifacts on one page.
+The UI accepts a YAML/JSON request or guided range entry and shows the verdict, circuit and BOM, range evidence, thermal results, and downloadable artifacts. For optional agent coordination, copy [the example environment](.env.example) to `.env` and set `OPENROUTER_API_KEY` locally. Leave the UI in deterministic mode for local runs without credentials. [Example request](configs/example.yaml) · [CLI](src/pyspice_openfoam_agent/cli.py) · [Streamlit app](ui/app.py)
 
-Launching the UI in Docker **keep `runs/` on a container-native volume** —
-a Windows bind mount over 9p/drvfs stalls the CHT mesh pipeline's
-small-file I/O and freezes the run thread (verified root cause; the mesh
-pipeline now also carries a hard 600 s timeout as belt-and-braces):
+<details>
+<summary><strong>ngspice and OpenFOAM setup</strong></summary>
 
-```bash
-docker run -d --name pyspice-ui -p 8502:8501   -v "<repo>:/workspace" -v pyspice_runs:/workspace/runs -w /workspace   --entrypoint /bin/bash docker-agent:latest   -c "source /usr/lib/openfoam/openfoam2406/etc/bashrc &&       streamlit run ui/app.py --server.address 0.0.0.0 --server.headless true"
-```
+The host needs the ngspice executable on `PATH` for netlist linting and the ngspice shared library for transients. For Windows with PySpice 1.5, place `ngspice.dll` and its runtime dependencies under `.venv/Lib/site-packages/PySpice/Spice/NgSpice/Spice64_dll/dll-vs/`. Preserve the Windows package's `share/ngspice` and `lib/ngspice` trees. [PySpice runner](src/pyspice_openfoam_agent/spice/runner.py)
 
-Current verification baseline: **220 passed / 6 env-gated skips** on the
-Windows host; all three topologies pass the smoke end to end. For design-space
-coverage there is a full matrix runner — every topology x ripple ratio x
-switching frequency through the real tool chain:
-
-```bash
-python scripts/matrix_test.py          # 27 cells; --quick for 12
-```
-
-Every MOSFET in the library is a **Texas Instruments NexFET** whose values
-were extracted programmatically from the TI datasheet PDFs (gate charge,
-capacitances, Qrr, thermal resistance) — no aggregator transcriptions, no
-invented numbers. The canonical environment (including the CHT tier) is the
-Docker image:
+For full CHT, use the supplied Docker image, which includes OpenFOAM v2406, `blockMesh`, and `chtMultiRegionSimpleFoam`. Set `thermal_model: full` under `verification` in your request when you want that tier. The second command exercises the three representative topology cases with CHT. The named volume keeps solver files on container-native storage.
 
 ```bash
 docker compose -f docker/docker-compose.yml build
-bash scripts/dtest.sh                        # full suite in-container
+docker compose -f docker/docker-compose.yml run --rm -v pyspice_runs:/workspace/runs agent python3 scripts/topology_smoke.py --thermal
 ```
 
-## Repository layout
+[Dockerfile](docker/Dockerfile) · [Compose service](docker/docker-compose.yml)
 
-- `src/pyspice_openfoam_agent/sizing/` — spec parsing, analytical sizing, screening, advisory topology scorer
-- `src/pyspice_openfoam_agent/library/` — component database (MOSFETs, inductors, capacitors, gate drivers, controllers, diodes) + Pydantic schema + queries
-- `src/pyspice_openfoam_agent/design/` — the canonical, schema-versioned Design object
-- `src/pyspice_openfoam_agent/netlist/` — netlist synthesis, margin-based selection, validation, ngspice lint
-- `src/pyspice_openfoam_agent/spice/` — ngspice transient runner, steady-state detector, loss extraction, step tests, sweeps
-- `src/pyspice_openfoam_agent/control_loop/` — Type III compensator + delay-aware margin analysis
-- `src/pyspice_openfoam_agent/thermal/` — JEDEC board model, OpenFOAM case generation, CHT solver, validation, mitigation, electro-thermal loop
-- `src/pyspice_openfoam_agent/optimization/` — NSGA-II Pareto (two-tier fidelity)
-- `src/pyspice_openfoam_agent/orchestrator/` — LangGraph agent, tool layer, design memory, bounded process parallelism
-- `ui/` — Streamlit app; `scripts/` — smoke + dev scripts; `report/` — IEEE-format project report (LaTeX); `docs/` — diagram source
+</details>
 
-## Documentation
+## Read the run
 
-- [`CLAUDE.md`](CLAUDE.md) — agent-facing guide: architecture, contracts, engineering policies
-- [`updated_project_goals.md`](updated_project_goals.md) — the phase plan (0–23) with implementation status notes
-- [`AUDIT.md`](AUDIT.md) — the full audit: every finding → fix → verification
-- [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md) — directory → phase map
-- [`report/dc_dc_agent_report.tex`](report/dc_dc_agent_report.tex) — 4–6 page IEEE-format report of the whole project (architecture, engineering decisions, audit, EVM validation); compile with pdflatex or import into Overleaf (packages: amsmath, graphicx, booktabs, tikz, pgfplots, siunitx, multirow, hyperref — all in TeX Live default)
+| Artifact | What it contains |
+| --- | --- |
+| `design_request.json` | Normalized inputs and acceptance limits |
+| `design.json` | Canonical design and selected catalog parts |
+| `validation_report.json` | `passed`, `failed`, or `incomplete` verdict with per-check limits, values, margins, and evidence |
+| `manifest.json` | Index of the generated run artifacts |
+| `llm_provenance.jsonl` | Prompt and response records for agent calls when used |
 
-## Environment notes
+The range checks sweep input voltage and load independently. A passing range report covers the requested points on those two axes. A full voltage-by-load matrix remains outside that evidence. Reduced thermal results carry their model-fidelity limit. The current thermal solver evidence assumes **25 °C ambient**, which the report flags when the request specifies a different value. [Verdict logic](src/pyspice_openfoam_agent/workflow/validation.py)
 
-### ngspice on Windows (SPICE stages)
+## Developer guide
 
-1. Install ngspice (console build) and add its `bin/` to PATH — used by the
-   `ngspice -b` netlist lint.
-2. PySpice loads the ngspice **shared DLL** from
-   `.venv/Lib/site-packages/PySpice/Spice/NgSpice/Spice64_dll/dll-vs/`.
-   Copy `ngspice.dll` (rename to `ngspice0.dll` is optional), plus its
-   dependencies `sndfile.dll`, `samplerate.dll`, `libomp140.x86_64.dll`,
-   and the `share/ngspice` + `lib/ngspice` trees from the official Windows
-   package into that layout. `spice/runner.py` adds the DLL directory to the
-   process PATH automatically before the first load.
-3. PySpice 1.5 crashes with `cffi.CDefError` if a SECOND NgSpiceShared
-   instance is created in one process — `spice/runner.py` uses a single
-   process-wide instance (with `remcirc` between runs) to avoid it, and
-   candidate parallelism therefore uses **processes, not threads**.
+```bash
+python -m pytest tests/unit/test_workflow_product.py -q
+python -m pytest tests -q
+python scripts/topology_smoke.py
+```
 
-### OpenFOAM v2406 (CHT thermal tier, Linux/container)
+The first command exercises request validation, coverage and verdict logic. The topology smoke runs the engineering tool layer for buck, boost, and buck–boost with ngspice. The Linux host CI run for `71e49e3` recorded **221 passed, 10 skipped**, and all three topology smoke cases passed with the full CHT stage disabled. [Workflow and test log](https://github.com/abdul-basit-ai/Pyspice-Openfoam-agent/actions/runs/39478360442) · [Smoke runner](scripts/topology_smoke.py)
 
-The full conjugate-heat-transfer tier (`run_thermal`, `mitigate_thermal`,
-Pareto finalist verification) requires `chtMultiRegionSimpleFoam` +
-`blockMesh` — run inside the provided Docker image (`docker/`, see
-`scripts/dtest.sh`). Off-container these tools return structured errors and
-the CHT tests skip.
+[Source map](PROJECT_STRUCTURE.md) · [Audit](AUDIT.md) · [Engineering report](report/dc_dc_agent_report.tex) · [Development plan](updated_project_goals.md) · [MIT license](LICENSE)
