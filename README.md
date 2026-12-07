@@ -16,6 +16,11 @@ A converter that delivers 5 V at nominal input can still exceed its ripple limit
 
 VoltForge turns those limits into a candidate buck, boost, or four-switch non-inverting buck–boost design. It sizes the power stage, selects catalog parts, and builds a SPICE netlist. The requested checks combine ngspice waveforms, a loss model, feedback-loop margins, and either a reduced thermal model or an OpenFOAM conjugate heat-transfer (CHT) solve. The deterministic CLI and optional LangGraph/OpenRouter coordinator use the same engineering tools. [Workflow runner](src/pyspice_openfoam_agent/workflow/runner.py) · [Netlist builder](src/pyspice_openfoam_agent/netlist/builder.py) · [Tool implementations](src/pyspice_openfoam_agent/orchestrator/tools.py)
 
+| LM27402 buck | LM5175 buck–boost |
+| --- | --- |
+| [![LM27402 measured and simulated efficiency against output current](validation/evms/lm27402_evm/overlay_lm27402_evm.png)](validation/evms/lm27402_evm/overlay_lm27402_evm.png) | [![LM5175 measured and simulated efficiency against output current](validation/evms/lm5175evm_hd/overlay_lm5175evm_hd.png)](validation/evms/lm5175evm_hd/overlay_lm5175evm_hd.png) |
+| [TI user’s guide, Figure 6-1](validation/evms/lm27402_evm/source_pdf/snva406.pdf) | [TI user’s guide, Figure 5](validation/evms/lm5175evm_hd/source_pdf/snvu439.pdf) |
+
 ![The example request feeds a simplified synchronous buck stage, three engineering checks, and a per-requirement report.](docs/figures/converter-workflow.svg)
 
 *Figure 1. The schematic shows the switching pair and output filter for the example buck. The implementation also models component losses. Electrical, control, and thermal checks supply different evidence for the same design.* [Example inputs](configs/example.yaml) · [Detailed architecture](diagram.png) · [Report logic](src/pyspice_openfoam_agent/workflow/validation.py)
@@ -24,26 +29,12 @@ VoltForge turns those limits into a candidate buck, boost, or four-switch non-in
 
 To evaluate efficiency, the validation harness injects the Texas Instruments evaluation board’s parts and compares simulation with a digitized efficiency curve at matching loads. Both boards use **12 V input**. Holding the parts fixed lets the comparison test the electrical model independently of automatic part selection. [Fixed-design harness](validation/scripts/inject_fixed_design.py) · [Validation method](validation/README.md)
 
-![Signed efficiency error by load on two boards. Buck errors cluster near zero. The buck–boost model underpredicts every matched point.](docs/figures/efficiency-error.svg)
-
-*Figure 2. Each dot is one load point. Positive values mean the simulation predicts higher efficiency than the board delivered. Both panels use the same vertical scale. The band shows the stated ±0.3 percentage-point digitization uncertainty.* [Buck measurement and simulation CSVs](validation/evms/lm27402_evm) · [Buck–boost measurement and simulation CSVs](validation/evms/lm5175evm_hd)
-
 | Reference board | Operating point | Matched loads | Mean absolute error | Largest signed discrepancy |
 | --- | --- | ---: | ---: | ---: |
 | LM27402 EVM, synchronous buck | 12 V → 1.5 V at 300 kHz | 17 | **0.22 pp** | +0.81 pp at 3 A |
 | LM5175EVM-HD, four-switch buck–boost | 12 V → 12 V at 400 kHz | 10 | **2.47 pp** | −2.97 pp at 5.5 A |
 
 At 3 A the buck model predicts **93.50%** efficiency against the board’s **92.69%**. The buck–boost model underpredicts all ten loads at the 12 V transition condition. The source of that discrepancy remains open. The board guides omit ambient temperature and airflow for these traces, so the comparisons establish electrical efficiency evidence only. A matching boost-board comparison is also open. [Full error report](validation/error_report.md) · [Candidate boost boards](validation/evms/REJECTED.md)
-
-<details>
-<summary><strong>Inspect the original efficiency overlays and TI measurements</strong></summary>
-
-| LM27402 buck | LM5175 buck–boost |
-| --- | --- |
-| [![LM27402 measured and simulated efficiency against output current](validation/evms/lm27402_evm/overlay_lm27402_evm.png)](validation/evms/lm27402_evm/overlay_lm27402_evm.png) | [![LM5175 measured and simulated efficiency against output current](validation/evms/lm5175evm_hd/overlay_lm5175evm_hd.png)](validation/evms/lm5175evm_hd/overlay_lm5175evm_hd.png) |
-| [TI user’s guide, Figure 6-1](validation/evms/lm27402_evm/source_pdf/snva406.pdf) | [TI user’s guide, Figure 5](validation/evms/lm5175evm_hd/source_pdf/snvu439.pdf) |
-
-</details>
 
 ## Run locally
 
