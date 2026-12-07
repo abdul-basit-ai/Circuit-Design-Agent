@@ -2,25 +2,27 @@
 
 ## Goal
 
-Center the main README opening.
+Present the converter workflow and its measured efficiency comparisons in the main README. Retain the centered opening established in the previous pass.
 
 ## Current instructions
 
-- Match the centered AI-Bio-Hackathon header in the main README.
-- Maintain one worklog at the repository root.
+- Keep one root worklog and match the portfolio's centered opening, legible technical figures, and source-linked captions.
+- Limit this pass to documentation and figures. Ground all quantitative claims in checked-in evidence.
 
 ## Owners
 
-- Codex owns the README layout and verification.
+- The Circuit Design Agent documentation lane owns the README, figures, and verification.
 
 ## Unfinished work
 
 - [x] Publish and verify the centered main README opening.
+- [ ] Publish the illustrated README and verify figure data, sources, links, and reproduction commands.
 
 ## Decisions
 
-- Center the title and any opening subtitle, badges, or quick links. Preserve the wording and use the existing alignment for the remaining content.
+- The previous pass centered the title and opening links and kept the remaining content left-aligned.
+- Use the two fixed-board efficiency comparisons to show where the electrical model agrees with measurements and where discrepancies remain. Keep thermal and component-selection claims within the evidence.
 
 ## State
 
-The centered main README opening was published and verified on `main`. Only Markdown alignment was changed in the README.
+The earlier centered opening was published and verified on main. The documentation refresh is underway. The current validation report contains 17 matched buck points and 10 matched buck–boost points.
