@@ -10,16 +10,22 @@
 
 </div>
 
-## Design workflow
+**The problem.** Engineers spend considerable time iterating between component selection, electrical simulation, and thermal analysis. A change in the input voltage, load, or switching devices can require another round of waveform checks, loss calculations, and temperature estimates. Bringing those results together to decide whether a design meets its requirements adds further work.
 
-A converter that delivers 5 V at nominal input can still exceed its ripple limit when the load changes. In the example request, the supply spans **10.8–13.2 V**, the load spans **1–5 A**, and the output ripple must stay below **50 mV**. Selecting an inductor and a pair of MOSFETs is only part of the job. The engineer also needs to see at which operating points the circuit met those limits and how closely the model tracks hardware. [Example request](configs/example.yaml)
-
-VoltForge turns those limits into a candidate buck, boost, or four-switch non-inverting buck–boost design. It sizes the power stage, selects catalog parts, and builds a SPICE netlist. The requested checks combine ngspice waveforms, a loss model, feedback-loop margins, and either a reduced thermal model or an OpenFOAM conjugate heat-transfer (CHT) solve. The deterministic CLI and optional LangGraph/OpenRouter coordinator use the same engineering tools. [Workflow runner](src/pyspice_openfoam_agent/workflow/runner.py) · [Netlist builder](src/pyspice_openfoam_agent/netlist/builder.py) · [Tool implementations](src/pyspice_openfoam_agent/orchestrator/tools.py)
+**Our solution.** We built **VoltForge**, an agentic system that prepares converter designs, runs electrical and thermal checks, and brings the evidence into one verification report. The workflow grounds its decisions in circuit equations, device-loss models, and heat transfer. Engineers specify the operating range and acceptance limits, then inspect the simulated behavior and the result for each requirement. [Engineering workflow](src/pyspice_openfoam_agent/workflow/runner.py) · [Verification logic](src/pyspice_openfoam_agent/workflow/validation.py)
 
 | LM27402 buck | LM5175 buck–boost |
 | --- | --- |
 | [![LM27402 measured and simulated efficiency against output current](validation/evms/lm27402_evm/overlay_lm27402_evm.png)](validation/evms/lm27402_evm/overlay_lm27402_evm.png) | [![LM5175 measured and simulated efficiency against output current](validation/evms/lm5175evm_hd/overlay_lm5175evm_hd.png)](validation/evms/lm5175evm_hd/overlay_lm5175evm_hd.png) |
 | [TI user’s guide, Figure 6-1](validation/evms/lm27402_evm/source_pdf/snva406.pdf) | [TI user’s guide, Figure 5](validation/evms/lm5175evm_hd/source_pdf/snvu439.pdf) |
+
+*The overlays compare simulated efficiency with digitized TI hardware measurements. Mean absolute error is **0.22 percentage points** for the buck board and **2.47 percentage points** for the buck–boost board across their matched load points.* [Comparison results](validation/error_report.md)
+
+## Design workflow
+
+A converter that delivers 5 V at nominal input can still exceed its ripple limit when the load changes. In the example request, the supply spans **10.8–13.2 V**, the load spans **1–5 A**, and the output ripple must stay below **50 mV**. Selecting an inductor and a pair of MOSFETs is only part of the job. The engineer also needs to see at which operating points the circuit met those limits and how closely the model tracks hardware. [Example request](configs/example.yaml)
+
+VoltForge turns those limits into a candidate buck, boost, or four-switch non-inverting buck–boost design. It sizes the power stage, selects catalog parts, and builds a SPICE netlist. The requested checks combine ngspice waveforms, a loss model, feedback-loop margins, and either a reduced thermal model or an OpenFOAM conjugate heat-transfer (CHT) solve. The deterministic CLI and optional LangGraph/OpenRouter coordinator use the same engineering tools. [Workflow runner](src/pyspice_openfoam_agent/workflow/runner.py) · [Netlist builder](src/pyspice_openfoam_agent/netlist/builder.py) · [Tool implementations](src/pyspice_openfoam_agent/orchestrator/tools.py)
 
 ![The example request feeds a simplified synchronous buck stage, three engineering checks, and a per-requirement report.](docs/figures/converter-workflow.svg)
 
