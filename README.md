@@ -1,6 +1,10 @@
+<div align="center">
+
 # VoltForge · PySpice–OpenFOAM Agent
 
 **Design and simulate a DC–DC converter from a versioned electrical and thermal spec.**
+
+</div>
 
 > **Problem.** A converter sized for its nominal operating point can miss its ripple, stability, or thermal limits as input voltage and load change. Can one workflow connect those requirements to the evidence used to check them?
 >
@@ -8,7 +12,11 @@
 >
 > **Evidence.** Against published TI evaluation-board efficiency curves, the electrical model recorded **0.22 percentage points mean absolute error across 17 buck load points** and **2.47 percentage points across 10 buck–boost load points**. Both comparisons use fixed reference parts and a single input voltage. [Read the error report](validation/error_report.md)
 
+<div align="center">
+
 [Evidence](#how-the-model-compares-with-hardware) · [Pipeline](#what-a-run-does) · [Run locally](#run-locally) · [Outputs](#read-the-run) · [Developer guide](#developer-guide)
+
+</div>
 
 ## How the model compares with hardware
 
