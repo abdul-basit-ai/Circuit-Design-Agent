@@ -1,6 +1,6 @@
 <div align="center">
 
-# VoltForge · PySpice–OpenFOAM Agent
+# EDA Circuit Design · PySpice–OpenFOAM Agent
 
 **Design and simulate a DC–DC converter from a versioned electrical and thermal spec.**
 
