@@ -25,7 +25,7 @@ Present the converter workflow and its measured efficiency comparisons in the ma
 
 - [x] Publish and verify the requested figure placement and Figure 2 removal.
 
-- [ ] Publish and verify the problem, solution, comparison figures, and workflow order.
+- [x] Publish and verify the problem, solution, comparison figures, and workflow order.
 
 ## Decisions
 
@@ -43,3 +43,5 @@ The earlier centered opening was published and verified on main. The README now 
 - Combined review rendered the published SVGs with Cairo and inspected readability, spacing and labels. The README opening, image paths, repository links and single root worklog were checked again after publication.
 
 Published and verified the original efficiency plots directly below the VoltForge paragraph. Figure 2 and its caption are removed from the README.
+
+Published and verified the opening order on main. The problem and solution precede the original efficiency comparisons, followed by Design workflow.
