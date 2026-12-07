@@ -21,7 +21,7 @@ Present the converter workflow and its measured efficiency comparisons in the ma
 - [x] Add an illustrated workflow, both board comparisons, setup instructions, and a guide to run verdicts.
 - [x] Verify the README paths, navigation anchors, SVG structure, all 27 plotted residuals, and the reported errors.
 
-- [ ] Publish and verify the requested figure placement and Figure 2 removal.
+- [x] Publish and verify the requested figure placement and Figure 2 removal.
 
 ## Decisions
 
@@ -35,3 +35,5 @@ Present the converter workflow and its measured efficiency comparisons in the ma
 The earlier centered opening was published and verified on main. The README now includes the example buck power stage, the three verification stages, both original efficiency overlays, and a residual plot reconstructed from the two pairs of checked-in CSVs. Source and data checks cover both panels. Solver execution was not repeated for this documentation change.
 
 - Combined review rendered the published SVGs with Cairo and inspected readability, spacing and labels. The README opening, image paths, repository links and single root worklog were checked again after publication.
+
+Published and verified the original efficiency plots directly below the VoltForge paragraph. Figure 2 and its caption are removed from the README.
