@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1056" height="534" viewBox="0 0 1056 534" role="img" aria-labelledby="title description">
+<title id="title">Signed efficiency error by load</title>
+<desc id="description">Two panels share the same vertical scale. The buck reaches +0.81 percentage points at 3 A. Every buck–boost observation is below zero and reaches −2.97 points at 5.5 A. The shaded region is the digitization uncertainty.</desc>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="1056" height="534" rx="0" fill="#FFFFFF" stroke="none"/>
+<text x="34" y="46" font-size="31" fill="#172B4D" font-weight="700" text-anchor="start">How far does simulated efficiency miss?</text>
+<text x="34" y="77" font-size="18" fill="#465B74" font-weight="400" text-anchor="start">Simulated minus digitized TI efficiency, in percentage points</text>
+<text x="83" y="118" font-size="21" fill="#172B4D" font-weight="700" text-anchor="start">LM27402 EVM   ·   buck</text>
+<text x="83" y="142" font-size="16" fill="#465B74" font-weight="400" text-anchor="start">12 V → 1.5 V    /    300 kHz</text>
+<rect x="83" y="207.04" width="385" height="34.140000000000015" rx="0" fill="#EAF1F8" stroke="none"/>
+<path d="M83 167.22 H468" stroke="#DFE6EF" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="71" y="173.22" font-size="16" fill="#465B74" font-weight="400" text-anchor="end">+1</text>
+<path d="M83 224.11 H468" stroke="#697E94" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="71" y="230.11" font-size="16" fill="#465B74" font-weight="400" text-anchor="end">0</text>
+<path d="M83 281 H468" stroke="#DFE6EF" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="71" y="287" font-size="16" fill="#465B74" font-weight="400" text-anchor="end">−1</text>
+<path d="M83 337.89 H468" stroke="#DFE6EF" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="71" y="343.89" font-size="16" fill="#465B74" font-weight="400" text-anchor="end">−2</text>
+<path d="M83 394.78 H468" stroke="#DFE6EF" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="71" y="400.78" font-size="16" fill="#465B74" font-weight="400" text-anchor="end">−3</text>
+<path d="M83 409 H468" stroke="#BDCCD9" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M83 409 v6" stroke="#8397AE" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="83" y="435" font-size="16" fill="#465B74" font-weight="400" text-anchor="middle">2</text>
+<path d="M179.25 409 v6" stroke="#8397AE" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="179.25" y="435" font-size="16" fill="#465B74" font-weight="400" text-anchor="middle">6</text>
+<path d="M275.5 409 v6" stroke="#8397AE" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="275.5" y="435" font-size="16" fill="#465B74" font-weight="400" text-anchor="middle">10</text>
+<path d="M371.75 409 v6" stroke="#8397AE" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="371.75" y="435" font-size="16" fill="#465B74" font-weight="400" text-anchor="middle">14</text>
+<path d="M468 409 v6" stroke="#8397AE" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="468" y="435" font-size="16" fill="#465B74" font-weight="400" text-anchor="middle">18</text>
+<path d="M83 229.8 L107.06 178.03 L131.13 184.86 L155.19 189.98 L179.25 201.36 L203.31 211.6 L227.38 215.58 L251.44 219.56 L275.5 223.54 L299.56 219.56 L323.63 224.68 L347.69 216.15 L371.75 216.15 L395.81 228.09 L419.88 229.8 L443.94 220.7 L468 218.42" stroke="#257DE0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="83" cy="229.8" r="4.3" fill="#257DE0" stroke="#ffffff" stroke-width="1"><title>2 A, -0.10 pp</title></circle>
+<circle cx="107.06" cy="178.03" r="4.3" fill="#257DE0" stroke="#ffffff" stroke-width="1"><title>3 A, +0.81 pp</title></circle>
+<circle cx="131.13" cy="184.86" r="4.3" fill="#257DE0" stroke="#ffffff" stroke-width="1"><title>4 A, +0.69 pp</title></circle>
+<circle cx="155.19" cy="189.98" r="4.3" fill="#257DE0" stroke="#ffffff" stroke-width="1"><title>5 A, +0.60 pp</title></circle>
+<circle cx="179.25" cy="201.36" r="4.3" fill="#257DE0" stroke="#ffffff" stroke-width="1"><title>6 A, +0.40 pp</title></circle>
+<circle cx="203.31" cy="211.6" r="4.3" fill="#257DE0" stroke="#ffffff" stroke-width="1"><title>7 A, +0.22 pp</title></circle>
+<circle cx="227.38" cy="215.58" r="4.3" fill="#257DE0" stroke="#ffffff" stroke-width="1"><title>8 A, +0.15 pp</title></circle>
+<circle cx="251.44" cy="219.56" r="4.3" fill="#257DE0" stroke="#ffffff" stroke-width="1"><title>9 A, +0.08 pp</title></circle>
+<circle cx="275.5" cy="223.54" r="4.3" fill="#257DE0" stroke="#ffffff" stroke-width="1"><title>10 A, +0.01 pp</title></circle>
+<circle cx="299.56" cy="219.56" r="4.3" fill="#257DE0" stroke="#ffffff" stroke-width="1"><title>11 A, +0.08 pp</title></circle>
+<circle cx="323.63" cy="224.68" r="4.3" fill="#257DE0" stroke="#ffffff" stroke-width="1"><title>12 A, -0.01 pp</title></circle>
+<circle cx="347.69" cy="216.15" r="4.3" fill="#257DE0" stroke="#ffffff" stroke-width="1"><title>13 A, +0.14 pp</title></circle>
+<circle cx="371.75" cy="216.15" r="4.3" fill="#257DE0" stroke="#ffffff" stroke-width="1"><title>14 A, +0.14 pp</title></circle>
+<circle cx="395.81" cy="228.09" r="4.3" fill="#257DE0" stroke="#ffffff" stroke-width="1"><title>15 A, -0.07 pp</title></circle>
+<circle cx="419.88" cy="229.8" r="4.3" fill="#257DE0" stroke="#ffffff" stroke-width="1"><title>16 A, -0.10 pp</title></circle>
+<circle cx="443.94" cy="220.7" r="4.3" fill="#257DE0" stroke="#ffffff" stroke-width="1"><title>17 A, +0.06 pp</title></circle>
+<circle cx="468" cy="218.42" r="4.3" fill="#257DE0" stroke="#ffffff" stroke-width="1"><title>18 A, +0.10 pp</title></circle>
+<text x="275.5" y="460" font-size="17" fill="#465B74" font-weight="400" text-anchor="middle">Output current (A)</text>
+<text x="614" y="118" font-size="21" fill="#172B4D" font-weight="700" text-anchor="start">LM5175EVM-HD   ·   buck–boost</text>
+<text x="614" y="142" font-size="16" fill="#465B74" font-weight="400" text-anchor="start">12 V → 12 V    /    400 kHz</text>
+<rect x="614" y="207.04" width="385" height="34.140000000000015" rx="0" fill="#EAF1F8" stroke="none"/>
+<path d="M614 167.22 H999" stroke="#DFE6EF" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="602" y="173.22" font-size="16" fill="#465B74" font-weight="400" text-anchor="end">+1</text>
+<path d="M614 224.11 H999" stroke="#697E94" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="602" y="230.11" font-size="16" fill="#465B74" font-weight="400" text-anchor="end">0</text>
+<path d="M614 281 H999" stroke="#DFE6EF" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="602" y="287" font-size="16" fill="#465B74" font-weight="400" text-anchor="end">−1</text>
+<path d="M614 337.89 H999" stroke="#DFE6EF" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="602" y="343.89" font-size="16" fill="#465B74" font-weight="400" text-anchor="end">−2</text>
+<path d="M614 394.78 H999" stroke="#DFE6EF" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="602" y="400.78" font-size="16" fill="#465B74" font-weight="400" text-anchor="end">−3</text>
+<path d="M614 409 H999" stroke="#BDCCD9" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M614 409 v6" stroke="#8397AE" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="614" y="435" font-size="16" fill="#465B74" font-weight="400" text-anchor="middle">1</text>
+<path d="M699.56 409 v6" stroke="#8397AE" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="699.56" y="435" font-size="16" fill="#465B74" font-weight="400" text-anchor="middle">2</text>
+<path d="M785.11 409 v6" stroke="#8397AE" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="785.11" y="435" font-size="16" fill="#465B74" font-weight="400" text-anchor="middle">3</text>
+<path d="M870.67 409 v6" stroke="#8397AE" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="870.67" y="435" font-size="16" fill="#465B74" font-weight="400" text-anchor="middle">4</text>
+<path d="M956.22 409 v6" stroke="#8397AE" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="956.22" y="435" font-size="16" fill="#465B74" font-weight="400" text-anchor="middle">5</text>
+<path d="M999 409 v6" stroke="#8397AE" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="999" y="435" font-size="16" fill="#465B74" font-weight="400" text-anchor="middle">5.5</text>
+<path d="M614 384.54 L656.78 327.08 L699.56 335.61 L742.33 346.42 L785.11 354.96 L827.89 364.63 L870.67 372.59 L913.44 379.99 L956.22 386.81 L999 393.07" stroke="#D35315" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="614" cy="384.54" r="4.3" fill="#D35315" stroke="#ffffff" stroke-width="1"><title>1 A, -2.82 pp</title></circle>
+<circle cx="656.78" cy="327.08" r="4.3" fill="#D35315" stroke="#ffffff" stroke-width="1"><title>1.5 A, -1.81 pp</title></circle>
+<circle cx="699.56" cy="335.61" r="4.3" fill="#D35315" stroke="#ffffff" stroke-width="1"><title>2 A, -1.96 pp</title></circle>
+<circle cx="742.33" cy="346.42" r="4.3" fill="#D35315" stroke="#ffffff" stroke-width="1"><title>2.5 A, -2.15 pp</title></circle>
+<circle cx="785.11" cy="354.96" r="4.3" fill="#D35315" stroke="#ffffff" stroke-width="1"><title>3 A, -2.30 pp</title></circle>
+<circle cx="827.89" cy="364.63" r="4.3" fill="#D35315" stroke="#ffffff" stroke-width="1"><title>3.5 A, -2.47 pp</title></circle>
+<circle cx="870.67" cy="372.59" r="4.3" fill="#D35315" stroke="#ffffff" stroke-width="1"><title>4 A, -2.61 pp</title></circle>
+<circle cx="913.44" cy="379.99" r="4.3" fill="#D35315" stroke="#ffffff" stroke-width="1"><title>4.5 A, -2.74 pp</title></circle>
+<circle cx="956.22" cy="386.81" r="4.3" fill="#D35315" stroke="#ffffff" stroke-width="1"><title>5 A, -2.86 pp</title></circle>
+<circle cx="999" cy="393.07" r="4.3" fill="#D35315" stroke="#ffffff" stroke-width="1"><title>5.5 A, -2.97 pp</title></circle>
+<text x="806.5" y="460" font-size="17" fill="#465B74" font-weight="400" text-anchor="middle">Output current (A)</text>
+<rect x="82" y="491" width="24" height="16" rx="2" fill="#EAF1F8" stroke="#C9D6E4"/>
+<text x="118" y="505" font-size="17" fill="#465B74" font-weight="400" text-anchor="start">±0.3 pp digitization uncertainty around zero</text>
+</g>
+</svg>

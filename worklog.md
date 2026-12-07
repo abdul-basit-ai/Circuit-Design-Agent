@@ -16,7 +16,8 @@ Present the converter workflow and its measured efficiency comparisons in the ma
 ## Unfinished work
 
 - [x] Publish and verify the centered main README opening.
-- [ ] Publish the illustrated README and verify figure data, sources, links, and reproduction commands.
+- [x] Add an illustrated workflow, both board comparisons, setup instructions, and a guide to run verdicts.
+- [x] Verify the README paths, navigation anchors, SVG structure, all 27 plotted residuals, and the reported errors.
 
 ## Decisions
 
@@ -25,4 +26,4 @@ Present the converter workflow and its measured efficiency comparisons in the ma
 
 ## State
 
-The earlier centered opening was published and verified on main. The documentation refresh is underway. The current validation report contains 17 matched buck points and 10 matched buck–boost points.
+The earlier centered opening was published and verified on main. The README now includes the example buck power stage, the three verification stages, both original efficiency overlays, and a residual plot reconstructed from the two pairs of checked-in CSVs. Source and data checks cover both panels. Solver execution was not repeated for this documentation change.

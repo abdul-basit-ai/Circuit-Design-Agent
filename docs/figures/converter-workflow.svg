@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1056" height="652" viewBox="0 0 1056 652" role="img" aria-labelledby="title description">
+<title id="title">Converter design and verification</title>
+<desc id="description">The example requests 5 V at 1 to 5 A from a 10.8 to 13.2 V supply. A simplified synchronous buck stage illustrates the netlist. Electrical, feedback-loop and thermal results feed the requirement report.</desc>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="1056" height="652" rx="0" fill="#FFFFFF" stroke="none"/>
+<text x="34" y="47" font-size="32" fill="#172B4D" font-weight="700" text-anchor="start">From a converter request to a verification report</text>
+<text x="34" y="79" font-size="19" fill="#465B74" font-weight="400" text-anchor="start">Example request  ·  synchronous buck  ·  500 kHz</text>
+<rect x="32" y="106" width="482" height="235" rx="12" fill="#F1F7FE" stroke="#D3E4F6"/>
+<text x="55" y="140" font-size="22" fill="#172B4D" font-weight="700" text-anchor="start">1   Specify the operating range</text>
+<path d="M56 157 H489" stroke="#CADBEC" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="56" y="190" font-size="17" fill="#465B74" font-weight="400" text-anchor="start">Input voltage</text>
+<text x="264" y="190" font-size="20" fill="#172B4D" font-weight="700" text-anchor="start">10.8–13.2 V</text>
+<text x="56" y="224" font-size="17" fill="#465B74" font-weight="400" text-anchor="start">Output target</text>
+<text x="264" y="224" font-size="20" fill="#172B4D" font-weight="700" text-anchor="start">5 V  ·  1–5 A</text>
+<text x="56" y="258" font-size="17" fill="#465B74" font-weight="400" text-anchor="start">Output ripple limit</text>
+<text x="264" y="258" font-size="20" fill="#172B4D" font-weight="700" text-anchor="start">50 mV</text>
+<text x="56" y="292" font-size="17" fill="#465B74" font-weight="400" text-anchor="start">Minimum efficiency</text>
+<text x="264" y="292" font-size="20" fill="#172B4D" font-weight="700" text-anchor="start">90%</text>
+<rect x="541" y="106" width="483" height="235" rx="12" fill="#F9FAFE" stroke="#DDDFF0"/>
+<text x="562" y="140" font-size="22" fill="#172B4D" font-weight="700" text-anchor="start">2   Size parts and build a netlist</text>
+<path d="M563 157 H1000" stroke="#DDDFF0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="565" y="200" font-size="16" fill="#172B4D" font-weight="700" text-anchor="start">Vin</text>
+<path d="M568 224 H620 M620 224 l32 -16 M655 224 H696 M696 224 H720" stroke="#172B4D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="620" cy="224" r="3" fill="#172B4D"/>
+<circle cx="655" cy="224" r="3" fill="#172B4D"/>
+<circle cx="696" cy="224" r="4" fill="#172B4D"/>
+<text x="615" y="194" font-size="15" fill="#465B74" font-weight="400" text-anchor="start">High side</text>
+<path d="M696 224 V249 M696 249 l-15 24 M696 277 V292" stroke="#172B4D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="696" cy="249" r="3" fill="#172B4D"/>
+<circle cx="696" cy="277" r="3" fill="#172B4D"/>
+<path d="M682 292 H710 M686 298 H706 M691 304 H701" stroke="#172B4D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="616" y="268" font-size="15" fill="#465B74" font-weight="400" text-anchor="start">Low side</text>
+<path d="M720 224 c0 -18 13 -18 13 0 c0 -18 13 -18 13 0 c0 -18 13 -18 13 0 c0 -18 13 -18 13 0 H964" stroke="#172B4D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="720" y="194" font-size="15" fill="#465B74" font-weight="400" text-anchor="start">Inductor</text>
+<circle cx="867" cy="224" r="4" fill="#172B4D"/>
+<path d="M867 224 V252 M851 252 H883 M851 259 H883 M867 259 V292 M852 292 H882 M857 298 H877 M862 304 H872" stroke="#172B4D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="894" y="268" font-size="15" fill="#465B74" font-weight="400" text-anchor="start">Capacitor</text>
+<text x="928" y="200" font-size="16" fill="#172B4D" font-weight="700" text-anchor="start">Vout</text>
+<text x="562" y="324" font-size="15" fill="#465B74" font-weight="400" text-anchor="start">Simplified power stage</text>
+<text x="33" y="389" font-size="22" fill="#172B4D" font-weight="700" text-anchor="start">3   Check the design under the requested conditions</text>
+<rect x="32" y="415" width="321" height="121" rx="9" fill="#F7F9FC" stroke="#DDE5ED"/>
+<rect x="33" y="430" width="4" height="76" rx="0" fill="#257DE0" stroke="none"/>
+<text x="53" y="448" font-size="21" fill="#172B4D" font-weight="700" text-anchor="start">Electrical</text>
+<text x="53" y="480" font-size="17" fill="#465B74" font-weight="400" text-anchor="start">ngspice transients</text>
+<text x="53" y="505" font-size="17" fill="#465B74" font-weight="400" text-anchor="start">Input and load sweeps</text>
+<rect x="367" y="415" width="321" height="121" rx="9" fill="#F7F9FC" stroke="#DDE5ED"/>
+<rect x="368" y="430" width="4" height="76" rx="0" fill="#7661C8" stroke="none"/>
+<text x="388" y="448" font-size="21" fill="#172B4D" font-weight="700" text-anchor="start">Control</text>
+<text x="388" y="480" font-size="17" fill="#465B74" font-weight="400" text-anchor="start">Type III compensation</text>
+<text x="388" y="505" font-size="17" fill="#465B74" font-weight="400" text-anchor="start">Phase and gain margins</text>
+<rect x="702" y="415" width="321" height="121" rx="9" fill="#F7F9FC" stroke="#DDE5ED"/>
+<rect x="703" y="430" width="4" height="76" rx="0" fill="#F47230" stroke="none"/>
+<text x="723" y="448" font-size="21" fill="#172B4D" font-weight="700" text-anchor="start">Thermal</text>
+<text x="723" y="480" font-size="17" fill="#465B74" font-weight="400" text-anchor="start">Junction temperature</text>
+<text x="723" y="505" font-size="17" fill="#465B74" font-weight="400" text-anchor="start">Reduced model or full CHT</text>
+<rect x="32" y="560" width="992" height="64" rx="9" fill="#EAF7F3" stroke="#C9E8DD"/>
+<text x="55" y="600" font-size="22" fill="#172B4D" font-weight="700" text-anchor="start">4   Report each requirement</text>
+<text x="447" y="600" font-size="21" fill="#007D6E" font-weight="400" text-anchor="start">Limit  /  observed value  /  margin  /  evidence</text>
+</g>
+</svg>
