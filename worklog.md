@@ -11,6 +11,8 @@ Present the converter workflow and its measured efficiency comparisons in the ma
 
 - Show the original TI efficiency overlays immediately after the VoltForge overview paragraph and remove Figure 2 from the README.
 
+- Introduce the engineering iteration problem and the agentic electrical/thermal solution before Design workflow, followed by the two original hardware-comparison plots.
+
 ## Owners
 
 - The Circuit Design Agent documentation lane owns the README, figures, and verification.
@@ -23,12 +25,16 @@ Present the converter workflow and its measured efficiency comparisons in the ma
 
 - [x] Publish and verify the requested figure placement and Figure 2 removal.
 
+- [ ] Publish and verify the problem, solution, comparison figures, and workflow order.
+
 ## Decisions
 
 - The previous pass centered the title and opening links and kept the remaining content left-aligned.
 - Use the two fixed-board efficiency comparisons to show where the electrical model agrees with measurements and where discrepancies remain. Keep thermal and component-selection claims within the evidence.
 
 - Move the two original overlays and TI source-guide links out of the collapsed section so they appear before the workflow diagram. Remove the residual chart and its Figure 2 caption from the README.
+
+- Explain the time spent coordinating electrical and thermal experiments without claiming a measured time saving. Describe physics-grounded tools and retain both measured comparison errors beside the plots.
 
 ## State
 
